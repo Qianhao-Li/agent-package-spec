@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/MrFlow-mean/agent-package-spec/main/profiles/openclass.lesson/profile.schema.json",
+  "title": "OpenClass lesson profile descriptor",
+  "type": "object",
+  "required": ["profile", "version", "lesson", "artifact_refs", "capabilities"],
+  "properties": {
+    "profile": { "const": "openclass.lesson" },
+    "version": { "const": "0.1-draft" },
+    "lesson": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "origin_ridoc_document_id": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "artifact_refs": {
+      "type": "object",
+      "required": ["document", "history"],
+      "properties": {
+        "document": { "type": "string", "minLength": 1 },
+        "history": { "type": "string", "minLength": 1 },
+        "checkpoints": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "cited_pages": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "assets": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "enum": ["replay", "edit", "continue", "fork", "merge", "source_evidence"]
+      },
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": true
+}

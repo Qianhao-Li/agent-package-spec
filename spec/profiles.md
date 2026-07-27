@@ -41,3 +41,5 @@ Core parser
 ```
 
 Adapters receive only a package that has already passed Core safety and integrity validation.
+
+The generic registry contract and trust boundary are specified in [`adapters.md`](adapters.md).

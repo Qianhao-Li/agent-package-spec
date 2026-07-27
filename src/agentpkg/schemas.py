@@ -34,3 +34,7 @@ def validate_manifest_schema(manifest: Any) -> None:
 
 def validate_event_schema(event: Any, *, line_number: int) -> None:
     _validate(event, "event.schema.json", f"event line {line_number}")
+
+
+def validate_named_schema(value: Any, schema_name: str, *, label: str) -> None:
+    _validate(value, schema_name, label)

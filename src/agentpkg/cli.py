@@ -9,6 +9,8 @@ from collections.abc import Sequence
 
 from agentpkg.errors import AgentPackageError
 from agentpkg.package import inspect_package, pack_directory, unpack_package, validate_package
+from agentpkg.profiles import default_registry
+from agentpkg.ridoc_converter import convert_ridoc_v1
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -29,6 +31,24 @@ def _parser() -> argparse.ArgumentParser:
 
     inspect = subparsers.add_parser("inspect", help="Print a validated package summary.")
     inspect.add_argument("package")
+
+    profiles = subparsers.add_parser(
+        "profiles",
+        help="Validate declared profiles using installed adapters.",
+    )
+    profiles.add_argument("package")
+
+    convert_ridoc = subparsers.add_parser(
+        "convert-ridoc",
+        help="Convert a validated RIDOC v1 archive to .agentpkg.",
+    )
+    convert_ridoc.add_argument("source")
+    convert_ridoc.add_argument("-o", "--output", required=True)
+    convert_ridoc.add_argument(
+        "--force",
+        action="store_true",
+        help="Replace an existing output file.",
+    )
 
     unpack = subparsers.add_parser("unpack", help="Safely unpack a validated archive.")
     unpack.add_argument("package")
@@ -53,6 +73,19 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
         elif args.command == "inspect":
             print(json.dumps(inspect_package(args.package), ensure_ascii=False, indent=2))
+        elif args.command == "profiles":
+            results = default_registry().validate_declared_profiles(args.package)
+            print(
+                json.dumps(
+                    [result.to_dict() for result in results],
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+            return 0 if all(result.status == "valid" for result in results) else 3
+        elif args.command == "convert-ridoc":
+            report = convert_ridoc_v1(args.source, args.output, overwrite=args.force)
+            print(json.dumps(report.to_dict(), ensure_ascii=False, indent=2))
         elif args.command == "unpack":
             report = unpack_package(args.package, args.output)
             print(f"unpacked valid agentpkg: {report.package_id}")

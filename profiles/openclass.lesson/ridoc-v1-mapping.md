@@ -16,3 +16,12 @@ Legacy `.ridoc` remains a supported import source. A converter maps it to `.agen
 RIDOC import warnings become disclosure omissions or verification findings. RIDOC identifiers are retained as origin metadata while new package, task, artifact, and event identifiers are assigned where necessary.
 
 The conversion MUST NOT claim complete tool history, environment reproduction, or project delivery when those records were never present in RIDOC.
+
+The reference converter is intentionally external to OpenClass:
+
+```bash
+agentpkg convert-ridoc lesson.ridoc -o lesson.agentpkg
+agentpkg profiles lesson.agentpkg
+```
+
+It validates RIDOC paths, sizes, executable suffixes, history, contiguous events, source-page indexes, and the original checksum set before conversion. The output preserves raw RIDOC manifest, event log, and integrity report as declared artifacts alongside the normalized Agent Package representation.

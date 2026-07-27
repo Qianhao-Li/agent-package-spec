@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0a2 - 2026-07-27
+
+- Add a generic installed Profile adapter registry and bounded read-only package view.
+- Add the `openclass.lesson` validation adapter without modifying OpenClass.
+- Add a loss-aware RIDOC v1 reader and `.ridoc` to `.agentpkg` converter.
+- Preserve RIDOC history, snapshots, evidence, cited pages, assets, raw normalized events, warnings, and original integrity report.
+- Add real-format conversion, tampering, version, unknown-profile, unsupported-version, and adapter-reference tests.
+
 ## 0.1.0a1 - 2026-07-27
 
 - Define the Agent Package Core 0.1-draft ZIP contract.

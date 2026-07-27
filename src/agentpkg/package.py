@@ -272,45 +272,54 @@ def validate_package(
         raise AgentPackageError("Package is not a valid ZIP archive.") from exc
 
     with archive:
-        regular = checked_regular_members(archive, limits=limits)
-        member_names = {info.filename for info in regular}
-        if MANIFEST_PATH not in member_names or CHECKSUM_PATH not in member_names:
-            raise IntegrityError("Package is missing agent-package.json or checksums.sha256.")
+        report, _, _ = _validate_open_archive(archive, limits=limits)
+    return report
 
-        manifest_content = _read_limited_member(
-            archive, MANIFEST_PATH, limit=limits.max_metadata_bytes
-        )
-        manifest = _load_json_bytes(
-            manifest_content,
-            label=MANIFEST_PATH,
-            limit=limits.max_metadata_bytes,
-        )
-        validate_manifest_schema(manifest)
 
-        checksum_content = _read_limited_member(
-            archive, CHECKSUM_PATH, limit=limits.max_metadata_bytes
-        )
-        checksums = _parse_checksums(checksum_content, limit=limits.max_metadata_bytes)
-        expected_paths = member_names - {CHECKSUM_PATH}
-        if set(checksums) != expected_paths:
-            missing = sorted(expected_paths - set(checksums))
-            extra = sorted(set(checksums) - expected_paths)
-            raise IntegrityError(f"Checksum file set mismatch; missing={missing}, extra={extra}.")
-        for member_path, expected_hash in checksums.items():
-            with archive.open(member_path, "r") as handle:
-                if _sha256_stream(handle) != expected_hash:
-                    raise IntegrityError(f"Checksum mismatch: {member_path}")
+def _validate_open_archive(
+    archive: zipfile.ZipFile,
+    *,
+    limits: ArchiveLimits,
+) -> tuple[ValidationReport, dict[str, Any], frozenset[str]]:
+    regular = checked_regular_members(archive, limits=limits)
+    member_names = {info.filename for info in regular}
+    if MANIFEST_PATH not in member_names or CHECKSUM_PATH not in member_names:
+        raise IntegrityError("Package is missing agent-package.json or checksums.sha256.")
 
-        embedded_count, event_count = _validate_manifest_relationships(
-            manifest,
-            member_names=member_names,
-            member_bytes=None,
-            member_paths=None,
-            archive=archive,
-            limits=limits,
-        )
+    manifest_content = _read_limited_member(
+        archive, MANIFEST_PATH, limit=limits.max_metadata_bytes
+    )
+    manifest = _load_json_bytes(
+        manifest_content,
+        label=MANIFEST_PATH,
+        limit=limits.max_metadata_bytes,
+    )
+    validate_manifest_schema(manifest)
 
-    return ValidationReport(
+    checksum_content = _read_limited_member(
+        archive, CHECKSUM_PATH, limit=limits.max_metadata_bytes
+    )
+    checksums = _parse_checksums(checksum_content, limit=limits.max_metadata_bytes)
+    expected_paths = member_names - {CHECKSUM_PATH}
+    if set(checksums) != expected_paths:
+        missing = sorted(expected_paths - set(checksums))
+        extra = sorted(set(checksums) - expected_paths)
+        raise IntegrityError(f"Checksum file set mismatch; missing={missing}, extra={extra}.")
+    for member_path, expected_hash in checksums.items():
+        with archive.open(member_path, "r") as handle:
+            if _sha256_stream(handle) != expected_hash:
+                raise IntegrityError(f"Checksum mismatch: {member_path}")
+
+    embedded_count, event_count = _validate_manifest_relationships(
+        manifest,
+        member_names=member_names,
+        member_bytes=None,
+        member_paths=None,
+        archive=archive,
+        limits=limits,
+    )
+
+    report = ValidationReport(
         validation_level="core",
         package_id=manifest["package_id"],
         spec_version=manifest["spec_version"],
@@ -323,6 +332,7 @@ def validate_package(
         disclosure_level=manifest["disclosure"]["level"],
         member_count=len(member_names),
     )
+    return report, manifest, frozenset(member_names)
 
 
 def _read_limited_member(archive: zipfile.ZipFile, path: str, *, limit: int) -> bytes:

@@ -37,6 +37,7 @@ The archive is inert data. Consumers MUST NOT execute scripts, install dependenc
 - [`spec/core.md`](spec/core.md): container and manifest contract
 - [`spec/events.md`](spec/events.md): ordered observable event stream
 - [`spec/profiles.md`](spec/profiles.md): profile declaration and extension rules
+- [`spec/adapters.md`](spec/adapters.md): installed adapter registry and trust boundary
 - [`spec/integrity.md`](spec/integrity.md): hashes, completeness, and validation
 - [`spec/privacy.md`](spec/privacy.md): disclosure and redaction semantics
 - [`spec/security.md`](spec/security.md): safe archive handling
@@ -56,7 +57,11 @@ python -m venv .venv
 .venv/bin/agentpkg validate algorithm-task.agentpkg
 .venv/bin/agentpkg inspect algorithm-task.agentpkg
 .venv/bin/agentpkg unpack algorithm-task.agentpkg -o unpacked-task
+.venv/bin/agentpkg profiles openclass-lesson.agentpkg
+.venv/bin/agentpkg convert-ridoc lesson.ridoc -o lesson.agentpkg
 ```
+
+`convert-ridoc` validates RIDOC v1 independently, preserves its history, snapshots, normalized events, evidence, cited pages, assets, warnings, and original integrity report, then emits a Core-valid and `openclass.lesson` Profile-valid `.agentpkg`. It does not import into or modify OpenClass.
 
 ## Design boundaries
 
