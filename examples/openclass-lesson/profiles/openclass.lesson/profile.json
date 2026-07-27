@@ -1,0 +1,27 @@
+{
+  "profile": "openclass.lesson",
+  "version": "0.1-draft",
+  "lesson": {
+    "id": "lesson_example",
+    "title": "Example source-grounded lesson"
+  },
+  "artifact_refs": {
+    "document": "artifact_lesson_document",
+    "history": "artifact_lesson_history",
+    "checkpoints": [
+      "artifact_lesson_history"
+    ],
+    "evidence": [
+      "artifact_source_excerpt"
+    ],
+    "cited_pages": [],
+    "assets": []
+  },
+  "capabilities": [
+    "replay",
+    "edit",
+    "continue",
+    "fork",
+    "source_evidence"
+  ]
+}

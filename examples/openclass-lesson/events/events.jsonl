@@ -1,0 +1,5 @@
+{"seq":1,"id":"evt_1","type":"task.received","actor":"user","status":"observed","message":"Create a lesson using the selected source page."}
+{"seq":2,"id":"evt_2","type":"artifact.created","actor":"source_adapter","status":"completed","output_refs":["artifact_source_excerpt"]}
+{"seq":3,"id":"evt_3","type":"artifact.created","actor":"teaching_agent","status":"completed","input_refs":["artifact_source_excerpt"],"output_refs":["artifact_lesson_document"]}
+{"seq":4,"id":"evt_4","type":"checkpoint.created","actor":"openclass","status":"completed","input_refs":["artifact_lesson_document"],"output_refs":["artifact_lesson_history"]}
+{"seq":5,"id":"evt_5","type":"task.completed","actor":"teaching_agent","status":"completed","output_refs":["artifact_lesson_document","artifact_lesson_history"]}

@@ -1,0 +1,71 @@
+{
+  "format": "agentpkg",
+  "spec_version": "0.1-draft",
+  "package_id": "pkg_algorithm_example",
+  "created_at": "2026-07-27T10:00:00Z",
+  "producer": {
+    "name": "agentpkg example producer",
+    "version": "0.1.0a1"
+  },
+  "profiles": [],
+  "capabilities": [
+    "events.observable",
+    "artifacts.final",
+    "verification.recorded"
+  ],
+  "task": {
+    "id": "task_algorithm_example",
+    "title": "Implement and verify binary search",
+    "request": "Implement a binary search function and tests.",
+    "acceptance_criteria": [
+      "Return the matching index when a value exists.",
+      "Return -1 when a value does not exist.",
+      "Include executable tests."
+    ],
+    "status": "completed"
+  },
+  "event_log": {
+    "path": "events/events.jsonl"
+  },
+  "entrypoints": [
+    "artifact_solution"
+  ],
+  "artifacts": [
+    {
+      "id": "artifact_solution",
+      "role": "final",
+      "path": "artifacts/final/solution.py",
+      "media_type": "text/x-python",
+      "generated_by": "evt_3"
+    },
+    {
+      "id": "artifact_tests",
+      "role": "test",
+      "path": "artifacts/tests/test_solution.py",
+      "media_type": "text/x-python",
+      "generated_by": "evt_4",
+      "source_artifact_ids": [
+        "artifact_solution"
+      ]
+    },
+    {
+      "id": "artifact_verification",
+      "role": "report",
+      "path": "verification/report.json",
+      "media_type": "application/json",
+      "generated_by": "evt_5",
+      "source_artifact_ids": [
+        "artifact_solution",
+        "artifact_tests"
+      ]
+    }
+  ],
+  "disclosure": {
+    "level": "full",
+    "omissions": []
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "manifest": "checksums.sha256"
+  }
+}

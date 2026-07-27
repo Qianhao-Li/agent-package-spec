@@ -1,0 +1,89 @@
+{
+  "format": "agentpkg",
+  "spec_version": "0.1-draft",
+  "package_id": "pkg_openclass_lesson_example",
+  "created_at": "2026-07-27T10:30:00Z",
+  "producer": {
+    "name": "OpenClass agentpkg example",
+    "version": "0.1-draft"
+  },
+  "profiles": [
+    {
+      "id": "openclass.lesson",
+      "version": "0.1-draft",
+      "descriptor": "profiles/openclass.lesson/profile.json"
+    }
+  ],
+  "capabilities": [
+    "events.observable",
+    "openclass.lesson.document",
+    "openclass.lesson.history",
+    "openclass.lesson.replay",
+    "continuation.supported",
+    "state.branch",
+    "source.evidence"
+  ],
+  "task": {
+    "id": "task_openclass_lesson_example",
+    "title": "Create a replayable source-grounded lesson",
+    "request": "Create a lesson using the selected source page.",
+    "status": "completed"
+  },
+  "event_log": {
+    "path": "events/events.jsonl"
+  },
+  "entrypoints": [
+    "artifact_lesson_document"
+  ],
+  "artifacts": [
+    {
+      "id": "artifact_source_excerpt",
+      "role": "source",
+      "path": "sources/reference-page-7.txt",
+      "media_type": "text/plain",
+      "rights": "Example-only synthetic source",
+      "metadata": {
+        "physical_page_start": 7,
+        "physical_page_end": 7
+      },
+      "generated_by": "evt_2"
+    },
+    {
+      "id": "artifact_lesson_document",
+      "role": "final",
+      "path": "artifacts/lesson/board.md",
+      "media_type": "text/markdown",
+      "generated_by": "evt_3",
+      "source_artifact_ids": [
+        "artifact_source_excerpt"
+      ]
+    },
+    {
+      "id": "artifact_lesson_history",
+      "role": "snapshot",
+      "path": "artifacts/lesson/history.json",
+      "media_type": "application/json",
+      "generated_by": "evt_4",
+      "source_artifact_ids": [
+        "artifact_lesson_document"
+      ]
+    }
+  ],
+  "disclosure": {
+    "level": "redacted",
+    "omissions": [
+      {
+        "kind": "source.original_file",
+        "reason": "The complete source is not redistributed; only the authorized cited excerpt is embedded.",
+        "affected_refs": [
+          "artifact_source_excerpt"
+        ],
+        "affects_capabilities": []
+      }
+    ]
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "manifest": "checksums.sha256"
+  }
+}

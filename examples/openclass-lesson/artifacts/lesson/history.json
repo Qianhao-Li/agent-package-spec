@@ -1,0 +1,16 @@
+{
+  "current_branch": "branch_main",
+  "branches": [
+    {
+      "id": "branch_main",
+      "head": "commit_1"
+    }
+  ],
+  "commits": [
+    {
+      "id": "commit_1",
+      "parents": [],
+      "document_artifact_id": "artifact_lesson_document"
+    }
+  ]
+}

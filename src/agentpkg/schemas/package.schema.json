@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/MrFlow-mean/agent-package-spec/main/src/agentpkg/schemas/package.schema.json",
+  "title": "Agent Package manifest",
+  "type": "object",
+  "required": [
+    "format",
+    "spec_version",
+    "package_id",
+    "created_at",
+    "profiles",
+    "capabilities",
+    "task",
+    "artifacts",
+    "disclosure",
+    "integrity"
+  ],
+  "properties": {
+    "format": { "const": "agentpkg" },
+    "spec_version": { "const": "0.1-draft" },
+    "package_id": { "$ref": "#/$defs/id" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "producer": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string" },
+        "uri": { "type": "string", "format": "uri" }
+      },
+      "additionalProperties": true
+    },
+    "profiles": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/profile" },
+      "uniqueItems": true
+    },
+    "capabilities": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/namespacedName" },
+      "uniqueItems": true
+    },
+    "task": { "$ref": "#/$defs/task" },
+    "event_log": { "$ref": "#/$defs/eventLog" },
+    "entrypoints": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/id" },
+      "uniqueItems": true
+    },
+    "artifacts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/artifact" }
+    },
+    "disclosure": { "$ref": "#/$defs/disclosure" },
+    "integrity": {
+      "type": "object",
+      "required": ["algorithm", "manifest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "manifest": { "const": "checksums.sha256" }
+      },
+      "additionalProperties": false
+    },
+    "extensions": { "type": "object" }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "namespacedName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "safePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "profile": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "$ref": "#/$defs/namespacedName" },
+        "version": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "descriptor": { "$ref": "#/$defs/safePath" }
+      },
+      "additionalProperties": true
+    },
+    "task": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "request": { "type": "string" },
+        "acceptance_criteria": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "status": {
+          "enum": ["planned", "in_progress", "completed", "failed", "cancelled", "partial"]
+        },
+        "parent_task_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "eventLog": {
+      "type": "object",
+      "required": ["path"],
+      "properties": {
+        "path": { "$ref": "#/$defs/safePath" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "event_count": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["id", "role"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "role": { "$ref": "#/$defs/namespacedName" },
+        "path": { "$ref": "#/$defs/safePath" },
+        "uri": { "type": "string", "format": "uri" },
+        "media_type": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "generated_by": { "$ref": "#/$defs/id" },
+        "source_artifact_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "rights": { "type": "string" },
+        "metadata": { "type": "object" }
+      },
+      "anyOf": [
+        { "required": ["path"] },
+        { "required": ["uri"] }
+      ],
+      "additionalProperties": true
+    },
+    "disclosure": {
+      "type": "object",
+      "required": ["level", "omissions"],
+      "properties": {
+        "level": { "enum": ["full", "redacted", "metadata_only"] },
+        "omissions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "reason"],
+            "properties": {
+              "kind": { "$ref": "#/$defs/namespacedName" },
+              "reason": { "type": "string", "minLength": 1 },
+              "affected_refs": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/id" },
+                "uniqueItems": true
+              },
+              "affects_capabilities": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/namespacedName" },
+                "uniqueItems": true
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{"seq":1,"id":"evt_1","type":"task.received","actor":"user","status":"observed","message":"Implement a binary search function and tests."}
+{"seq":2,"id":"evt_2","type":"agent.started","actor":"agent_main","status":"started"}
+{"seq":3,"id":"evt_3","type":"artifact.created","actor":"agent_main","status":"completed","output_refs":["artifact_solution"]}
+{"seq":4,"id":"evt_4","type":"artifact.created","actor":"agent_main","status":"completed","input_refs":["artifact_solution"],"output_refs":["artifact_tests"]}
+{"seq":5,"id":"evt_5","type":"verification.completed","actor":"tool_pytest","status":"completed","input_refs":["artifact_solution","artifact_tests"],"output_refs":["artifact_verification"]}
+{"seq":6,"id":"evt_6","type":"task.completed","actor":"agent_main","status":"completed","output_refs":["artifact_solution","artifact_verification"]}
