@@ -14,7 +14,7 @@ Examples:
 - a research task can include datasets, notebooks, figures, and provenance;
 - an OpenClass lesson uses the `openclass.lesson` profile for conversations, board state, evidence, replay, continuation, and forks.
 
-Legacy `.ridoc` files remain importable, but their durable meaning moves to the `openclass.lesson` profile.
+The converter maps legacy and current OpenClass RIDOC files to the `openclass.lesson` profile.
 
 ## Package shape
 
@@ -61,7 +61,7 @@ python -m venv .venv
 .venv/bin/agentpkg convert-ridoc lesson.ridoc -o lesson.agentpkg
 ```
 
-`convert-ridoc` validates RIDOC v1 independently, preserves its history, snapshots, normalized events, evidence, cited pages, assets, warnings, and original integrity report, then emits a Core-valid and `openclass.lesson` Profile-valid `.agentpkg`. It does not import into or modify OpenClass.
+`convert-ridoc` accepts RIDOC 1.0 and 3.0–3.7. The course converter verifies archive integrity and preserves lesson order, board snapshots, history, evidence, and embedded resources. See the [RIDOC course mapping](profiles/openclass.lesson/ridoc-v3-mapping.md).
 
 ## Design boundaries
 

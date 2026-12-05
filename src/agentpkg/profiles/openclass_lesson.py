@@ -69,6 +69,17 @@ class OpenClassLessonAdapter:
         referenced_ids: list[str] = [refs.get("document"), refs.get("history")]
         for key in ("checkpoints", "evidence", "cited_pages", "assets"):
             referenced_ids.extend(refs.get(key) or [])
+        if course := descriptor.get("course"):
+            lessons = course["lessons"]
+            lesson_ids = [entry["id"] for entry in lessons]
+            referenced_ids.extend(entry["document"] for entry in lessons)
+            if len(set(lesson_ids)) != len(lesson_ids):
+                messages.append("Course lessons must have unique identities.")
+            if (
+                lesson_ids[0] != descriptor["lesson"]["id"]
+                or lessons[0]["document"] != refs["document"]
+            ):
+                messages.append("The primary lesson and board must match the first course lesson.")
         missing_refs = sorted(
             {value for value in referenced_ids if isinstance(value, str)} - artifact_ids
         )
