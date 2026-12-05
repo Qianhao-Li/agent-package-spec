@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from agentpkg.board_bindings import inspect_board_bindings
 from agentpkg.errors import AgentPackageError, ArchiveSafetyError, IntegrityError
 from agentpkg.ridoc_reader import (
     RIDOC_LIMITS,
@@ -43,6 +44,7 @@ class CourseArchive:
     package: dict[str, Any]
     nodes: dict[str, dict[str, dict[str, Any]]]
     current_documents: dict[str, str]
+    board_bindings: dict[str, int]
 
 
 def _open_archive(path: Path) -> zipfile.ZipFile:
@@ -142,8 +144,20 @@ def _read_course_archive(path: Path, archive: zipfile.ZipFile) -> CourseArchive:
     current = _current_documents(package, nodes, documents, states, references)
     if file_sha256(path) != source_hash:
         raise IntegrityError("RIDOC source changed during validation.")
+    bindings: dict[str, int] = {}
+    for digest in set(current.values()):
+        for name, count in inspect_board_bindings(documents[digest]).items():
+            bindings[name] = bindings.get(name, 0) + count
     return CourseArchive(
-        path, source_hash, tuple(sorted(names)), manifest, revision, package, nodes, current
+        path,
+        source_hash,
+        tuple(sorted(names)),
+        manifest,
+        revision,
+        package,
+        nodes,
+        current,
+        bindings,
     )
 
 

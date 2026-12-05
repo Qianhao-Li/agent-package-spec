@@ -29,3 +29,9 @@ Readers open assets as inert data. An interactive reader mounts a visual in an i
 The converter retains original members with their RIDOC paths in artifact metadata. The openclass.lesson descriptor keeps a primary lesson and board for existing consumers. The optional course object records the RIDOC version, revision, and ordered lesson identities and current boards. Each learning node produces an observable event linked to its original member. A converter preserves all branches and the independent states, proofs, traces, and Board resources without executing them.
 
 The profile represents portable course data. Continuing a lesson or rendering an interactive Board requires an installed consumer that implements the course and resource contracts.
+
+### Measurement bindings
+
+A structured block can carry a stable `blockId`. A version 1 `tableBinding` on a chart identifies its native table, field cell, orientation, unit, and pairs of label and value cell IDs. Names, numeric values and array indices are display data. References resolve inside that document snapshot. A `dataFormula` on a derived cell identifies its two input cells, a difference or percent change, and output precision. A `dataReview` records which inputs were checked for an explanation or activity. A `bindingStatus` of `review` requests another content review. A `snapshot` displays the last saved value.
+
+Original RIDOC members and their hashes survive conversion. The conversion report counts uniquely resolved bindings across distinct current boards. Unknown versions, missing cells and duplicate targets contribute to the unresolved count. A report counts references and preserves the available snapshot. Rendering, recalculation, and learning assessment belong to the course consumer.
