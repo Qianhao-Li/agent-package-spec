@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Support RIDOC 3.0–3.7 in the OpenClass course converter and profile.
+- Document independent document states, range proofs, and content-addressed Board visual resources.
+- Preserve the current board of every lesson and the original course members in converted packages.
+
 ## 0.1.0a2 - 2026-07-27
 
 - Add a generic installed Profile adapter registry and bounded read-only package view.

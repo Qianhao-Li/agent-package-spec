@@ -14,6 +14,10 @@ Core changes require:
 
 Domain-specific requirements belong in a profile. Product integration code belongs in an adapter.
 
+## OpenClass course compatibility
+
+Coordinate changes to the public OpenClass profile, schemas, converter, and synthetic fixtures with the hosted OpenClass and [Studio](https://github.com/Qianhao-Li/openclass-studio) readers and writers in the same development task. Verify a synthetic course across all three projects, including history and resource integrity, and record the versions tested.
+
 ## Development
 
 ```bash

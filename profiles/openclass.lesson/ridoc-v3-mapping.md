@@ -1,0 +1,31 @@
+# OpenClass RIDOC 3.x course mapping
+
+RIDOC uses the ZIP media type application/vnd.openclass.ridoc+zip and profile learning.course-package for standalone lessons and multi-lesson courses. The checked versions run from 3.0 through 3.7. The 1.0 lesson mapping has its own reference.
+
+## Members and integrity
+
+| Member | Contents |
+| --- | --- |
+| manifest.json | Specification version, course profile, media type and capabilities |
+| package.json | Course identity, ordered lessons, branches, node order and document cursor |
+| nodes/{lesson}/{node}.json | Message and response (M), document change (C), or merge (E) |
+| documents/{sha256}.json | Board snapshots with structured content and display projections |
+| evidence/index.json | Evidence referenced by learning nodes |
+| assets/{sha256} | Addressed resource bytes |
+| references/index.json and states/{sha256}.json | Independent document states and node references, available since 3.4 |
+| range-proofs/{sha256}.json and range-traces/{sha256}.json | Replay proofs and traces, available since 3.5 |
+| integrity/checksums.json | Complete map of SHA-256 digests of all other members, plus the archive revision |
+
+The revision is the SHA-256 of the checksum map encoded as compact UTF-8 JSON with sorted keys. Hashes cover original member bytes. Validate safe member paths, archive limits, member coverage, history references and resource identities before conversion.
+
+## Board resources
+
+RIDOC 3.6 introduces interactive Board artifacts. A structured interactiveVisualBlock references its artifact by artifactHash. Version 3.7 adds declarative artifact version 1.2 and retains its exact viewer, media, and datasets as content-addressed dependencies. Every referenced digest resolves within the archive. Stable component identity and the saved initial state travel with the course. Consumer interaction state is ephemeral.
+
+Readers open assets as inert data. An interactive reader mounts a visual in an isolated viewer after the course has been validated. Asset hashes verify identity and integrity. Consumer authorization governs external sources and model calls.
+
+## Agent Package projection
+
+The converter retains original members with their RIDOC paths in artifact metadata. The openclass.lesson descriptor keeps a primary lesson and board for existing consumers. The optional course object records the RIDOC version, revision, and ordered lesson identities and current boards. Each learning node produces an observable event linked to its original member. A converter preserves all branches and the independent states, proofs, traces, and Board resources without executing them.
+
+The profile represents portable course data. Continuing a lesson or rendering an interactive Board requires an installed consumer that implements the course and resource contracts.

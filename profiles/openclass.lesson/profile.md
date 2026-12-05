@@ -31,6 +31,8 @@ The profile declaration points to `profiles/openclass.lesson/profile.json`. The 
 - optional checkpoint, evidence, cited-page, and asset artifacts;
 - replay, continuation, and fork capabilities.
 
+The optional course object identifies a complete ordered RIDOC 3.x course and each lesson's current board. See the [course mapping](ridoc-v3-mapping.md).
+
 ## Evidence
 
 Referenced learning sources are artifact entries with role `source`. Evidence metadata SHOULD retain source identity, content hash, physical page range, and the events or document artifacts that used it.

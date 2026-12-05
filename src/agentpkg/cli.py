@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from agentpkg.errors import AgentPackageError
 from agentpkg.package import inspect_package, pack_directory, unpack_package, validate_package
 from agentpkg.profiles import default_registry
-from agentpkg.ridoc_converter import convert_ridoc_v1
+from agentpkg.ridoc_converter import convert_ridoc
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -40,7 +40,7 @@ def _parser() -> argparse.ArgumentParser:
 
     convert_ridoc = subparsers.add_parser(
         "convert-ridoc",
-        help="Convert a validated RIDOC v1 archive to .agentpkg.",
+        help="Convert a validated RIDOC 1.0 or 3.x archive to .agentpkg.",
     )
     convert_ridoc.add_argument("source")
     convert_ridoc.add_argument("-o", "--output", required=True)
@@ -84,7 +84,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             return 0 if all(result.status == "valid" for result in results) else 3
         elif args.command == "convert-ridoc":
-            report = convert_ridoc_v1(args.source, args.output, overwrite=args.force)
+            report = convert_ridoc(args.source, args.output, overwrite=args.force)
             print(json.dumps(report.to_dict(), ensure_ascii=False, indent=2))
         elif args.command == "unpack":
             report = unpack_package(args.package, args.output)

@@ -1,4 +1,4 @@
-"""Loss-aware conversion from RIDOC v1 to the openclass.lesson profile."""
+"""Loss-aware conversion from RIDOC into the openclass.lesson profile."""
 
 from __future__ import annotations
 
@@ -33,6 +33,23 @@ class RidocConversionReport:
         value = asdict(self)
         value["package"] = self.package.to_dict()
         return value
+
+
+def convert_ridoc(
+    source_path: str | Path, output_path: str | Path, *, overwrite: bool = False
+) -> RidocConversionReport:
+    from agentpkg.ridoc_course import COURSE_VERSIONS, ridoc_version
+
+    source = Path(source_path)
+    output = Path(output_path)
+    version = ridoc_version(source)
+    if version == "1.0":
+        return convert_ridoc_v1(source, output, overwrite=overwrite)
+    if version in COURSE_VERSIONS:
+        from agentpkg.ridoc_course_conversion import convert_ridoc_course
+
+        return convert_ridoc_course(source, output, overwrite=overwrite)
+    raise IntegrityError(f"Unsupported RIDOC specification version: {version}")
 
 
 def convert_ridoc_v1(
