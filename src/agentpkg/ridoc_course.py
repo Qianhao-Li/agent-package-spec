@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from agentpkg.board_bindings import inspect_board_bindings
+from agentpkg.board_bindings import inspect_board_bindings, requires_structured_bindings
 from agentpkg.errors import AgentPackageError, ArchiveSafetyError, IntegrityError
 from agentpkg.ridoc_reader import (
     RIDOC_LIMITS,
@@ -140,6 +140,8 @@ def _read_course_archive(path: Path, archive: zipfile.ZipFile) -> CourseArchive:
     package = _read_json(archive, "package.json")
     references = _read_json(archive, "references/index.json") if has_states else {}
     _validate_references(nodes, documents, states, assets, evidence, references)
+    if version != "3.8" and any(requires_structured_bindings(doc) for doc in documents.values()):
+        raise IntegrityError("Structured data bindings require RIDOC 3.8.")
     _validate_visuals(archive, version, documents, assets)
     current = _current_documents(package, nodes, documents, states, references)
     if file_sha256(path) != source_hash:
