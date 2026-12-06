@@ -28,9 +28,12 @@ class RidocConversionReport:
     source_document_id: str
     mapped_member_count: int
     package: ValidationReport
+    board_bindings: dict[str, int] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         value = asdict(self)
+        if not self.board_bindings:
+            value.pop("board_bindings", None)
         value["package"] = self.package.to_dict()
         return value
 

@@ -79,3 +79,41 @@ def test_refuses_a_missing_visual_dependency_even_after_rehashing(tmp_path):
     with pytest.raises(IntegrityError):
         convert_ridoc(tampered, output)
     assert not output.exists()
+
+
+def test_bound_measurements_keep_both_revisions_and_report_scoped_links(tmp_path):
+    fixture = FIXTURE.with_name("bound-measurements.ridoc")
+    out = tmp_path / "bound.agentpkg"
+    converted = convert_ridoc(fixture, out)
+    assert converted.to_dict()["board_bindings"] == {"tableBinding": 1, "dataFormula": 2}
+    course = read_ridoc_course(fixture)
+    assert len(next(iter(course.nodes.values()))) == 4
+    with zipfile.ZipFile(fixture) as source, zipfile.ZipFile(out) as packed:
+        manifest = json.loads(packed.read("agent-package.json"))
+        mappings = {a["metadata"]["ridoc_original_path"]: a["path"] for a in manifest["artifacts"]}
+        assert set(mappings) == set(source.namelist())
+        for member, projected in mappings.items():
+            assert packed.read(projected) == source.read(member)
+
+
+def test_same_number_in_another_table_does_not_resolve_a_missing_cell():
+    from agentpkg.board_bindings import inspect_board_bindings
+
+    cell = {"type": "tableCell", "attrs": {"blockId": "outside"}}
+    table = {"type": "table", "attrs": {"blockId": "source"}, "content": []}
+    other = {"type": "table", "attrs": {"blockId": "other"}, "content": [cell]}
+    formula = {
+        "type": "tableCell",
+        "attrs": {
+            "dataFormula": {
+                "version": 1,
+                "table": "source",
+                "op": "difference",
+                "inputs": ["outside", "missing"],
+            }
+        },
+    }
+    result = inspect_board_bindings(
+        {"content_json": {"type": "doc", "content": [table, other, formula]}}
+    )
+    assert result == {"unresolved": 1}
