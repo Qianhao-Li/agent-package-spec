@@ -21,8 +21,8 @@ from agentpkg.ridoc_reader import (
 )
 from agentpkg.safety import checked_regular_members
 
-COURSE_VERSIONS = frozenset({"3.0", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7"})
-RANGE_VERSIONS = frozenset({"3.5", "3.6", "3.7"})
+COURSE_VERSIONS = frozenset({"3.0", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8"})
+RANGE_VERSIONS = frozenset({"3.5", "3.6", "3.7", "3.8"})
 INDEPENDENT_VERSIONS = {"3.4", *RANGE_VERSIONS}
 COURSE_PROFILE = "learning.course-package"
 COURSE_LIMITS = replace(RIDOC_LIMITS, max_members=8192)
@@ -163,11 +163,29 @@ def _read_course_archive(path: Path, archive: zipfile.ZipFile) -> CourseArchive:
 
 def _validate_references(nodes, documents, states, assets, evidence, references) -> None:
     needed_assets, needed_evidence = set(), set()
-    full_ids = set()
+    deleted = defaultdict(set)
+    for key, ref in references.items():
+        if not isinstance(ref, dict):
+            raise IntegrityError("RIDOC history reference is invalid.")
+        lesson, node_id = ref.get("lesson_id"), ref.get("node_id")
+        if (
+            not isinstance(lesson, str)
+            or lesson not in nodes
+            or not isinstance(node_id, str)
+            or not node_id
+            or key != f"{lesson}/{node_id}"
+            or ref.get("kind") not in {"C", "M", "E"}
+        ):
+            raise IntegrityError("RIDOC history reference identity is invalid.")
+        if ref.get("status") == "deleted" and node_id not in nodes[lesson]:
+            deleted[lesson].add(node_id)
+        elif (
+            ref.get("status") != "live" or nodes[lesson].get(node_id, {}).get("kind") != ref["kind"]
+        ):
+            raise IntegrityError("RIDOC history reference disagrees with its saved event.")
     for lesson_id, lesson_nodes in nodes.items():
-        _validate_node_graph(lesson_nodes)
-        for node_id, node in lesson_nodes.items():
-            full_ids.add(f"{lesson_id}/{node_id}")
+        _validate_node_graph(lesson_nodes, deleted[lesson_id])
+        for node in lesson_nodes.values():
             kind = node.get("kind")
             if kind not in {"M", "C", "E"}:
                 raise IntegrityError("RIDOC contains an unknown history node kind.")
@@ -186,8 +204,6 @@ def _validate_references(nodes, documents, states, assets, evidence, references)
             raise IntegrityError("RIDOC independent state references a missing document.")
         needed_assets.update(_string_list(state.get("resource_refs", [])))
         needed_evidence.update(_string_list(state.get("evidence_ids", [])))
-    if set(references) - full_ids:
-        raise IntegrityError("RIDOC node references contain an unknown history node.")
     if needed_assets - assets.keys() or needed_evidence - evidence.keys():
         raise IntegrityError("RIDOC history references a missing resource or evidence record.")
 
@@ -198,15 +214,18 @@ def _string_list(value: Any) -> list[str]:
     return value
 
 
-def _validate_node_graph(nodes: dict[str, dict[str, Any]]) -> None:
+def _validate_node_graph(nodes: dict[str, dict[str, Any]], deleted: set[str]) -> None:
     children = defaultdict(list)
     remaining = {}
     for identity, node in nodes.items():
         parents = _string_list(node.get("parent_ids", []))
-        if len(parents) != len(set(parents)) or any(parent not in nodes for parent in parents):
+        if len(parents) != len(set(parents)) or any(
+            parent not in nodes and parent not in deleted for parent in parents
+        ):
             raise IntegrityError("RIDOC course history has invalid parents.")
-        remaining[identity] = len(parents)
-        for parent in parents:
+        live_parents = [parent for parent in parents if parent in nodes]
+        remaining[identity] = len(live_parents)
+        for parent in live_parents:
             children[parent].append(identity)
     pending = deque(identity for identity, count in remaining.items() if count == 0)
     visited = 0
@@ -296,12 +315,17 @@ def _validate_visuals(archive, version, documents, assets) -> None:
     for root in sorted(roots):
         visual = _read_json(archive, assets[root])
         visual_version = visual.get("version")
-        if version not in {"3.6", "3.7"} or visual_version not in {"1.0", "1.1", "1.2", "1.3"}:
+        if version not in {"3.6", "3.7", "3.8"} or visual_version not in {
+            "1.0",
+            "1.1",
+            "1.2",
+            "1.3",
+        }:
             raise IntegrityError("RIDOC board visual version is unsupported.")
         if visual_version != "1.2":
             continue
-        if version != "3.7":
-            raise IntegrityError("RIDOC declarative board components require version 3.7.")
+        if version not in {"3.7", "3.8"}:
+            raise IntegrityError("RIDOC declarative board components require version 3.7 or later.")
         dependencies = visual.get("dependencies")
         media = visual.get("media_refs", {})
         datasets = visual.get("dataset_refs", {})

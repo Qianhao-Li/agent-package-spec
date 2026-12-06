@@ -1,6 +1,6 @@
 # OpenClass RIDOC 3.x course mapping
 
-RIDOC uses the ZIP media type application/vnd.openclass.ridoc+zip and profile learning.course-package for standalone lessons and multi-lesson courses. The checked versions run from 3.0 through 3.7. The 1.0 lesson mapping has its own reference.
+RIDOC uses the ZIP media type application/vnd.openclass.ridoc+zip and profile learning.course-package for standalone lessons and multi-lesson courses. The checked versions run from 3.0 through 3.8. The 1.0 lesson mapping has its own reference.
 
 ## Members and integrity
 
@@ -38,3 +38,7 @@ A version 2 `tableBinding` links the same cell IDs to a reviewed literal OpenUI 
 
 
 Original RIDOC members and their hashes survive conversion. The conversion report counts uniquely resolved bindings across distinct current boards. Unknown versions, missing cells and duplicate targets contribute to the unresolved count. A report counts references and preserves the available snapshot. Rendering, recalculation, and learning assessment belong to the course consumer.
+
+RIDOC 3.8 supports selective History replay of structured boards. A version 3 range trace tracks each top-level object, individual table cells, the contents of a paragraph, and the assignment of a missing block locator. A saved component ID identifies its original chart across changes to its resource hash. Deleting or inserting rows without a reliable row or cell identity can conservatively cover that table. An independent paragraph remains separately reversible. Root document properties and discontinuous histories retain their full original-state checks.
+
+The writer selects version 3.8 when saving a structured replay. Opening an earlier course preserves its file version. Readers validate version 2 lineage with the original compiler and version 3 lineage with the structured compiler. Both store the identities and hashes needed to verify replay against the original snapshots. Deleted parents may remain as same-lesson tombstones in the reference index, with no new history event.
