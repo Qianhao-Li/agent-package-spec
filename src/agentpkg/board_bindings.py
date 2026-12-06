@@ -87,9 +87,14 @@ def inspect_board_bindings(document: dict[str, Any]) -> Counter[str]:
             if record:
                 target = rule.get("record")
                 valid = (
-                    valid and rule.get("orientation") == "rows"
-                    and isinstance(target, dict) and target.keys() == {"array", "label", "value"}
-                    and all(isinstance(value, str) and 0 < len(value) <= 200 for value in target.values())
+                    valid
+                    and rule.get("orientation") == "rows"
+                    and isinstance(target, dict)
+                    and target.keys() == {"array", "label", "value"}
+                    and all(
+                        isinstance(value, str) and 0 < len(value) <= 200
+                        for value in target.values()
+                    )
                     and target["label"] != target["value"]
                 )
             counts[field if valid else "unresolved"] += 1

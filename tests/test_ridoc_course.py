@@ -81,11 +81,16 @@ def test_refuses_a_missing_visual_dependency_even_after_rehashing(tmp_path):
     assert not output.exists()
 
 
-@pytest.mark.parametrize("filename,expected", [
-    ("bound-measurements.ridoc", {"tableBinding": 1, "dataFormula": 2}),
-    ("bound-records.ridoc", {"tableBinding": 1, "dataReview": 1}),
-])
-def test_bound_measurements_keep_both_revisions_and_report_scoped_links(tmp_path, filename, expected):
+@pytest.mark.parametrize(
+    "filename,expected",
+    [
+        ("bound-measurements.ridoc", {"tableBinding": 1, "dataFormula": 2}),
+        ("bound-records.ridoc", {"tableBinding": 1, "dataReview": 1}),
+    ],
+)
+def test_bound_measurements_keep_both_revisions_and_report_scoped_links(
+    tmp_path, filename, expected
+):
     fixture = FIXTURE.with_name(filename)
     out = tmp_path / "bound.agentpkg"
     converted = convert_ridoc(fixture, out)
@@ -123,15 +128,43 @@ def test_same_number_in_another_table_does_not_resolve_a_missing_cell():
     assert result == {"unresolved": 1}
 
 
-@pytest.mark.parametrize("target", [None, {}, {"array":"d","label":"k","value":"k"},
-                                    {"array":"d","label":7,"value":"v"}])
+@pytest.mark.parametrize(
+    "target",
+    [
+        None,
+        {},
+        {"array": "d", "label": "k", "value": "k"},
+        {"array": "d", "label": 7, "value": "v"},
+    ],
+)
 def test_incomplete_record_selectors_stay_unresolved(target):
     from agentpkg.board_bindings import inspect_board_bindings
 
     ids = ["field", "a", "av", "b", "bv"]
-    table = {"type":"table", "attrs":{"blockId":"t"}, "content":[
-        {"type":"tableRow", "content":[{"type":"tableCell","attrs":{"blockId":k}} for k in ids]}]}
-    view = {"type":"interactiveVisualBlock", "attrs":{"tableBinding":{
-        "table":"t", "version":2, "orientation":"rows", "unit":"", "field":"field", "record":target,
-        "points":[{"label":"a","value":"av"},{"label":"b","value":"bv"}]}}}
-    assert inspect_board_bindings({"content_json":{"type":"doc","content":[table, view]}}) == {"unresolved":1}
+    table = {
+        "type": "table",
+        "attrs": {"blockId": "t"},
+        "content": [
+            {
+                "type": "tableRow",
+                "content": [{"type": "tableCell", "attrs": {"blockId": k}} for k in ids],
+            }
+        ],
+    }
+    view = {
+        "type": "interactiveVisualBlock",
+        "attrs": {
+            "tableBinding": {
+                "table": "t",
+                "version": 2,
+                "orientation": "rows",
+                "unit": "",
+                "field": "field",
+                "record": target,
+                "points": [{"label": "a", "value": "av"}, {"label": "b", "value": "bv"}],
+            }
+        },
+    }
+    assert inspect_board_bindings({"content_json": {"type": "doc", "content": [table, view]}}) == {
+        "unresolved": 1
+    }
