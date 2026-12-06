@@ -42,7 +42,9 @@ def inspect_board_bindings(document: dict[str, Any]) -> Counter[str]:
             rule = attrs.get(field)
             if rule is None:
                 continue
-            if not isinstance(rule, dict) or rule.get("version") != 1:
+            version = rule.get("version") if isinstance(rule, dict) else None
+            record = field == "tableBinding" and version == 2
+            if type(version) is not int or (version != 1 and not record):
                 counts["unresolved"] += 1
                 continue
             if field == "dataReview":
@@ -81,6 +83,19 @@ def inspect_board_bindings(document: dict[str, Any]) -> Counter[str]:
                     valid
                     and node.get("type") == "interactiveVisualBlock"
                     and len(refs) == len(set(refs))
+                )
+            if record:
+                target = rule.get("record")
+                valid = (
+                    valid
+                    and rule.get("orientation") == "rows"
+                    and isinstance(target, dict)
+                    and target.keys() == {"array", "label", "value"}
+                    and all(
+                        isinstance(value, str) and 0 < len(value) <= 200
+                        for value in target.values()
+                    )
+                    and target["label"] != target["value"]
                 )
             counts[field if valid else "unresolved"] += 1
     return counts
