@@ -168,3 +168,77 @@ def test_incomplete_record_selectors_stay_unresolved(target):
     assert inspect_board_bindings({"content_json": {"type": "doc", "content": [table, view]}}) == {
         "unresolved": 1
     }
+
+
+def test_structured_history_keeps_deleted_parent_reference_and_all_source_members(tmp_path):
+    fixture = FIXTURE.with_name("structured-history.ridoc")
+    output = tmp_path / "structured.agentpkg"
+    converted = convert_ridoc(fixture, output)
+    assert converted.to_dict()["board_bindings"]["tableBinding"] == 1
+    assert default_registry().validate_declared_profiles(output)[0].status == "valid"
+    with zipfile.ZipFile(fixture) as original, zipfile.ZipFile(output) as package:
+        refs = json.loads(original.read("references/index.json"))
+        removed = [key for key, ref in refs.items() if ref["status"] == "deleted"]
+        assert len(removed) == 1 and "nodes/" + removed[0] + ".json" not in original.namelist()
+        m = json.loads(package.read("agent-package.json"))
+        members = {i["metadata"]["ridoc_original_path"]: i["path"] for i in m["artifacts"]}
+        assert set(members) == set(original.namelist())
+        assert all(package.read(dest) == original.read(src) for src, dest in members.items())
+
+
+def test_complex_bindings_convert_with_scoped_series_and_formula_counts(tmp_path):
+    fixture = FIXTURE.with_name("complex-data.ridoc")
+    out = tmp_path / "complex.agentpkg"
+    result = convert_ridoc(fixture, out)
+    assert result.to_dict()["board_bindings"] == {
+        "tableBinding": 1,
+        "boundSeries": 3,
+        "dataFormula": 4,
+        "dataReview": 2,
+    }
+    assert default_registry().validate_declared_profiles(out)[0].status == "valid"
+    with zipfile.ZipFile(fixture) as source, zipfile.ZipFile(out) as packed:
+        manifest = json.loads(packed.read("agent-package.json"))
+        mapping = {a["metadata"]["ridoc_original_path"]: a["path"] for a in manifest["artifacts"]}
+        assert set(mapping) == set(source.namelist())
+        assert all(packed.read(dest) == source.read(name) for name, dest in mapping.items())
+
+
+def test_formula_requires_operands_from_the_declared_table():
+    from agentpkg.board_bindings import inspect_board_bindings
+
+    a = {"type": "tableCell", "attrs": {"blockId": "a"}}
+    b = {"type": "tableCell", "attrs": {"blockId": "b"}}
+    c = {
+        "type": "tableCell",
+        "attrs": {
+            "blockId": "out",
+            "dataFormula": {
+                "version": 2,
+                "table": "one",
+                "places": 0,
+                "op": "sum",
+                "inputs": [{"table": "one", "cell": "a"}, {"table": "one", "cell": "b"}],
+            },
+        },
+    }
+    board = {
+        "content_json": {
+            "type": "doc",
+            "content": [
+                {
+                    "type": "table",
+                    "attrs": {"blockId": "one"},
+                    "content": [{"type": "tableRow", "content": [a, c]}],
+                },
+                {
+                    "type": "table",
+                    "attrs": {"blockId": "two"},
+                    "content": [{"type": "tableRow", "content": [b]}],
+                },
+            ],
+        }
+    }
+    assert inspect_board_bindings(board) == {"unresolved": 1}
+    c["attrs"]["dataFormula"]["inputs"][1]["table"] = "two"
+    assert inspect_board_bindings(board) == {"dataFormula": 1}
