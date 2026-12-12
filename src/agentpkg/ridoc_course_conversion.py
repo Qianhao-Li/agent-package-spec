@@ -9,6 +9,7 @@ import zipfile
 from pathlib import Path
 
 from agentpkg.errors import AgentPackageError, IntegrityError
+from agentpkg.learning_script import event_ids, script_index, teaching_fields
 from agentpkg.package import pack_directory
 from agentpkg.profiles import default_registry
 from agentpkg.ridoc_converter import (
@@ -114,6 +115,7 @@ def _stage_course(course: CourseArchive, staging: Path) -> None:
                 "revision": course.revision,
                 "lessons": entries,
             },
+            "learning_scripts": script_index(course),
             "artifact_refs": {
                 "document": entries[0]["document"],
                 "history": ids["package.json"],
@@ -131,6 +133,7 @@ def _stage_course(course: CourseArchive, staging: Path) -> None:
 
     events = staging / "events/events.jsonl"
     events.parent.mkdir()
+    event_map = event_ids(course)
     created_at = ""
     with events.open("w", encoding="utf-8") as stream:
         sequence = 0
@@ -141,7 +144,7 @@ def _stage_course(course: CourseArchive, staging: Path) -> None:
                 kind = node["kind"]
                 event = {
                     "seq": sequence,
-                    "id": f"ridoc_event_{sequence:08d}",
+                    "id": event_map[lesson_id, node_id],
                     "type": _EVENT_TYPES[kind],
                     "actor": "openclass",
                     "status": "observed",
@@ -149,6 +152,7 @@ def _stage_course(course: CourseArchive, staging: Path) -> None:
                         "lesson_id": lesson_id,
                         "node_id": node_id,
                         "kind": kind,
+                        **teaching_fields(node),
                         "parent_ids": node.get("parent_ids", []),
                         "branch_name": node.get("branch_name"),
                         "artifact_id": ids[f"nodes/{lesson_id}/{node_id}.json"],

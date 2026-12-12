@@ -8,6 +8,7 @@ import sys
 from collections.abc import Sequence
 
 from agentpkg.errors import AgentPackageError
+from agentpkg.learning_script import inspect_ridoc
 from agentpkg.package import inspect_package, pack_directory, unpack_package, validate_package
 from agentpkg.profiles import default_registry
 from agentpkg.ridoc_converter import convert_ridoc
@@ -31,6 +32,15 @@ def _parser() -> argparse.ArgumentParser:
 
     inspect = subparsers.add_parser("inspect", help="Print a validated package summary.")
     inspect.add_argument("package")
+
+    ridoc = subparsers.add_parser("inspect-ridoc", help="Read RIDOC 3.x lesson order and scripts.")
+    ridoc.add_argument("source")
+    ridoc.add_argument("--lesson", help="Show the current branch steps of one lesson ID.")
+    ridoc.add_argument(
+        "--include-text",
+        action="store_true",
+        help="Include the selected lesson's Board text and messages.",
+    )
 
     profiles = subparsers.add_parser(
         "profiles",
@@ -73,6 +83,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
         elif args.command == "inspect":
             print(json.dumps(inspect_package(args.package), ensure_ascii=False, indent=2))
+        elif args.command == "inspect-ridoc":
+            data = inspect_ridoc(args.source, lesson=args.lesson, include_text=args.include_text)
+            print(json.dumps(data, ensure_ascii=False, indent=2))
         elif args.command == "profiles":
             results = default_registry().validate_declared_profiles(args.package)
             print(

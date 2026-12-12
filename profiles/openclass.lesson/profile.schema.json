@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/MrFlow-mean/agent-package-spec/main/profiles/openclass.lesson/profile.schema.json",
+  "$id": "https://raw.githubusercontent.com/Qianhao-Li/agent-package-spec/main/profiles/openclass.lesson/profile.schema.json",
   "title": "OpenClass lesson profile descriptor",
   "type": "object",
   "required": ["profile", "version", "lesson", "artifact_refs", "capabilities"],
@@ -81,6 +81,27 @@
         }
       },
       "additionalProperties": false
+    },
+    "learning_scripts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["lesson_id", "branch", "event_ids", "withdrawn_event_ids"],
+        "properties": {
+          "lesson_id": { "type": "string", "minLength": 1 },
+          "branch": { "type": "string", "minLength": 1 },
+          "event_ids": {
+            "type": "array", "minItems": 1, "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "withdrawn_event_ids": {
+            "type": "array", "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        },
+        "additionalProperties": false
+      }
     },
     "artifact_refs": {
       "type": "object",
