@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/MrFlow-mean/agent-package-spec/main/src/agentpkg/schemas/package.schema.json",
+  "$id": "https://raw.githubusercontent.com/Qianhao-Li/agent-package-spec/main/src/agentpkg/schemas/package.schema.json",
   "title": "Agent Package manifest",
   "type": "object",
   "required": [

@@ -16,6 +16,12 @@ Examples:
 
 The converter maps legacy and current OpenClass RIDOC files to the `openclass.lesson` profile.
 
+## Read an OpenClass course
+
+[Teaching scripts and event nodes · 课程脚本与事件节点](profiles/openclass.lesson/course-scripts.md) explains C0, Board changes, complete exchanges, branches and Board undo with a small course you can inspect. The native course file is `.ridoc`. The converter produces an `.agentpkg` for interchange with a portable index of the current teaching sequence and the full saved history.
+
+Open a native course in [OpenClass](https://open-classes.com/) or [OpenClass Studio](https://github.com/Qianhao-Li/openclass-studio). The [RIDOC mapping](profiles/openclass.lesson/ridoc-v3-mapping.md) documents storage and versions.
+
 ## Package shape
 
 ```text
@@ -58,10 +64,13 @@ python -m venv .venv
 .venv/bin/agentpkg inspect algorithm-task.agentpkg
 .venv/bin/agentpkg unpack algorithm-task.agentpkg -o unpacked-task
 .venv/bin/agentpkg profiles openclass-lesson.agentpkg
-.venv/bin/agentpkg convert-ridoc lesson.ridoc -o lesson.agentpkg
+.venv/bin/agentpkg inspect-ridoc tests/fixtures/script32.ridoc
+.venv/bin/agentpkg inspect-ridoc tests/fixtures/script32.ridoc --lesson reading --include-text
+.venv/bin/agentpkg convert-ridoc tests/fixtures/script32.ridoc -o reading.agentpkg
+.venv/bin/agentpkg profiles reading.agentpkg
 ```
 
-`convert-ridoc` accepts RIDOC 1.0 and 3.0–3.7. The course converter verifies archive integrity and preserves lesson order, board snapshots, history, evidence, and embedded resources. See the [RIDOC course mapping](profiles/openclass.lesson/ridoc-v3-mapping.md).
+`convert-ridoc` accepts RIDOC 1.0 and 3.0–3.8. The course converter verifies archive integrity and preserves lesson order, board snapshots, history, evidence, and embedded resources. See the [RIDOC course mapping](profiles/openclass.lesson/ridoc-v3-mapping.md).
 
 ## Design boundaries
 
@@ -71,7 +80,7 @@ The Core records observable facts, not private chain-of-thought. A package can i
 
 ## 中文说明
 
-`.agentpkg` 是一个面向所有 AI Agent 任务的开放交付包格式。它把任务要求、可观察执行过程、输入资料、最终文件、测试结果、来源关系和继续执行状态放在同一个可校验文件中。OpenClass 课程通过 `openclass.lesson` Profile 表达，不再需要长期维护第二套物理格式。
+`.agentpkg` 是一个面向所有 AI Agent 任务的开放交付包格式。它把任务要求、可观察执行过程、输入资料、最终文件、测试结果、来源关系和继续执行状态放在同一个可校验文件中。OpenClass 原生课程文件是 `.ridoc`。转换为 `.agentpkg` 后，`openclass.lesson` 描述课程与当前分支的学习顺序。可直接阅读[课程脚本说明和示例](profiles/openclass.lesson/course-scripts.md)。
 
 ## License
 

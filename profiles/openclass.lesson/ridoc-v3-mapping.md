@@ -2,6 +2,22 @@
 
 RIDOC uses the ZIP media type application/vnd.openclass.ridoc+zip and profile learning.course-package for standalone lessons and multi-lesson courses. The checked versions run from 3.0 through 3.8. The 1.0 lesson mapping has its own reference.
 
+## Version guide
+
+| Version | Course data |
+| --- | --- |
+| 3.0 | Lesson order, branches, history and document snapshots |
+| 3.1 | Edited history and preserved merge roles |
+| 3.2 | Explicit learning order, replay snapshots and document actions |
+| 3.3 | Branch-local document cursor for undo and redo |
+| 3.4 | Independent input and output states, NodeRefs and per-branch occurrences |
+| 3.5 | Range proofs, replay traces and independent current branch state |
+| 3.6 | Portable interactive experiments |
+| 3.7 | Declarative components with content-addressed dependencies |
+| 3.8 | Structured replay, cross-table calculations and named series |
+
+Read [the teaching script guide](course-scripts.md) for the distinction between storage, causal ancestry, the current learning path and the displayed document. A course may remain at an earlier version when it uses only earlier features.
+
 ## Members and integrity
 
 | Member | Contents |
@@ -26,7 +42,7 @@ Readers open assets as inert data. An interactive reader mounts a visual in an i
 
 ## Agent Package projection
 
-The converter retains original members with their RIDOC paths in artifact metadata. The openclass.lesson descriptor keeps a primary lesson and board for existing consumers. The optional course object records the RIDOC version, revision, and ordered lesson identities and current boards. Each learning node produces an observable event linked to its original member. A converter preserves all branches and the independent states, proofs, traces, and Board resources without executing them.
+The converter retains original members with their RIDOC paths in artifact metadata. The openclass.lesson descriptor keeps a primary lesson and board for existing consumers. The optional course object records the RIDOC version, revision, and ordered lesson identities and current boards. Each stored live node produces one observable event linked to its original member. The separate learning_scripts index selects the ordered event IDs and withdrawn Board changes of each current branch. For a branch occurrence, after_state_ref describes the applied Board. A node's output_state_ref describes its original result. A converter preserves all branches and the independent states, proofs, traces, and Board resources without executing them.
 
 The profile represents portable course data. Continuing a lesson or rendering an interactive Board requires an installed consumer that implements the course and resource contracts.
 

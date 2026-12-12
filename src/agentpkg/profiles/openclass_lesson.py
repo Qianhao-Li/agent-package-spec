@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from agentpkg.package_view import PackageView
+from agentpkg.profiles.lesson_scripts import validate_scripts
 from agentpkg.schemas import validate_named_schema
 
 
@@ -85,4 +86,6 @@ class OpenClassLessonAdapter:
         )
         if missing_refs:
             messages.append(f"Profile references unknown artifacts: {missing_refs}")
+        if not messages:
+            validate_scripts(package, descriptor)
         return tuple(messages)
