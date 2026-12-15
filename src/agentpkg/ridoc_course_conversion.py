@@ -8,6 +8,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from agentpkg.course_references import inspect_course_references
 from agentpkg.errors import AgentPackageError, IntegrityError
 from agentpkg.learning_script import event_ids, script_index, teaching_fields
 from agentpkg.package import pack_directory
@@ -158,6 +159,9 @@ def _stage_course(course: CourseArchive, staging: Path) -> None:
                         "artifact_id": ids[f"nodes/{lesson_id}/{node_id}.json"],
                     },
                 }
+                references = inspect_course_references(node, course.nodes[lesson_id])
+                if references:
+                    event["details"]["course_references"] = references
                 timestamp = node.get("created_at")
                 if isinstance(timestamp, str) and _is_rfc3339_timestamp(timestamp):
                     event["timestamp"] = timestamp

@@ -66,3 +66,21 @@ A version 3 `tableBinding` records a list of ECharts series. Each entry contains
 A version 2 `dataFormula` belongs to its output cell and table. It declares a unit, decimal places, an operation and an ordered list of operands with `table`, `cell` and `unit`. Supported operations are sum, mean, product, difference (second minus first), ratio (first divided by second), and percent change from the first reading to the second. Calculations run in dependency order. Cycles, missing sources, changed units, incompatible manual results and division by zero preserve visible snapshots. Unaffected outputs continue to update.
 
 A version 2 `dataReview` contains independent entries for a passage or a particular question. Each entry binds its sources, reviewed reading fingerprint and, for questions, question identity and content fingerprint. A pending entry carries the current decision fingerprint and readable source values. Confirmation applies to that one entry at the observed source revision. Unresolved inputs keep the review open. The converter reports active series, snapshots, formulas, unresolved references and pending reviews without executing course code.
+
+## Selected course material
+
+A message can carry a version 1 `decision_metadata.course_references` annotation.
+Its `items` contain 1–12 pointers within the same Lesson. Each has a `node_id`,
+a `part` (question, answer, exchange or document) and a lowercase SHA-256 `digest`.
+The optional `relation` defaults to `quotes`. A learner can select `uses` for a premise
+or `replaces` for a replacement in the receiving path. `recalled` identifies earlier
+material retrieved for the turn. Reading order alone establishes no semantic relationship.
+
+Question and answer ranges use zero-based Unicode code point offsets with an exclusive
+`end`. Hash the entire original field as UTF-8 before slicing. For an exchange, hash
+the UTF-8 concatenation of the two lowercase hex field digests in question–answer order.
+For a document, use its original C after-document reference. Whole-node pointers have
+no offsets (or both zero). An unavailable target remains a historical reference. A converter
+preserves the original bytes, resolves only the indicated Lesson member and reports
+availability in the event details. The annotation is optional for all supported 3.x
+archives. Unknown annotation versions can be preserved without interpreting them.
