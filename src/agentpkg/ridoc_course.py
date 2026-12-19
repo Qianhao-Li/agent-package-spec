@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from agentpkg.board_bindings import inspect_board_bindings, requires_structured_bindings
+from agentpkg.document_layout import inspect_document_layout
 from agentpkg.errors import AgentPackageError, ArchiveSafetyError, IntegrityError
 from agentpkg.ridoc_reader import (
     RIDOC_LIMITS,
@@ -54,6 +55,7 @@ class CourseArchive:
     current_documents: dict[str, str]
     board_bindings: dict[str, int]
     scripts: dict[str, LearningScript]
+    document_layout: dict[str, int]
 
 
 def _open_archive(path: Path) -> zipfile.ZipFile:
@@ -159,7 +161,10 @@ def _read_course_archive(path: Path, archive: zipfile.ZipFile) -> CourseArchive:
     if file_sha256(path) != source_hash:
         raise IntegrityError("RIDOC source changed during validation.")
     bindings: dict[str, int] = {}
+    layout: dict[str, int] = {}
     for digest in set(current.values()):
+        for name, count in inspect_document_layout(documents[digest]).items():
+            layout[name] = layout.get(name, 0) + count
         for name, count in inspect_board_bindings(documents[digest]).items():
             bindings[name] = bindings.get(name, 0) + count
     return CourseArchive(
@@ -173,6 +178,7 @@ def _read_course_archive(path: Path, archive: zipfile.ZipFile) -> CourseArchive:
         current,
         bindings,
         scripts,
+        layout,
     )
 
 

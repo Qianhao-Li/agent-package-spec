@@ -242,3 +242,29 @@ def test_formula_requires_operands_from_the_declared_table():
     assert inspect_board_bindings(board) == {"unresolved": 1}
     c["attrs"]["dataFormula"]["inputs"][1]["table"] = "two"
     assert inspect_board_bindings(board) == {"dataFormula": 1}
+
+
+def test_layout_feature_report_keeps_positions_and_ignores_inactive_defaults():
+    from agentpkg.document_layout import inspect_document_layout
+
+    doc = {
+        "page_settings": {"style_templates": [{"name": "Lecture"}], "column_gap_mm": 7},
+        "content_json": {
+            "type": "doc",
+            "content": [
+                {"type": "heading", "attrs": {"sectionColumns": 2}},
+                {"type": "paragraph", "attrs": {"spanColumns": None, "guardLines": True}},
+                {"type": "table", "attrs": {"spanColumns": True}},
+                {"type": "heading", "attrs": {"sectionColumns": 1, "breakBefore": "page"}},
+            ],
+        },
+    }
+    assert inspect_document_layout(doc) == {
+        "sections": 2,
+        "spanning_blocks": 1,
+        "flow_breaks": 1,
+        "widow_control": 1,
+        "style_templates": 1,
+        "column_gap": 1,
+    }
+    assert not inspect_document_layout({})

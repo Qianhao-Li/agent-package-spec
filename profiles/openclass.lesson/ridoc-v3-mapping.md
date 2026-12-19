@@ -84,3 +84,19 @@ no offsets (or both zero). An unavailable target remains a historical reference.
 preserves the original bytes, resolves only the indicated Lesson member and reports
 availability in the event details. The annotation is optional for all supported 3.x
 archives. Unknown annotation versions can be preserved without interpreting them.
+
+### Editable sections and reusable styles
+
+Preserve the entire snapshot, including optional layout attributes and style templates. An absent
+field keeps its original meaning. Do not add null defaults to existing hashed members or rebuild
+the document from text. Page settings supply the initial column count and optional
+`column_gap_mm` (0 through 40). On each top-level block, `sectionColumns` (1 or 2) starts a
+continuous section. The new count remains active until the next section. A true `spanColumns`
+uses the full width for just this block. `breakBefore` requests a column or page break.
+`guardLines` enables widow and orphan control. These attributes do not introduce extra nodes.
+
+Optional `page_settings.style_templates` contains named, reusable style steps. Keep these as
+data. Applying them requires a separate action in an editor that validates properties, target
+scope and values. Conversion never executes steps or interprets them as markup. The conversion
+report summarizes optional layout features of distinct current documents under `document_layout`.
+Earlier revisions remain in the original preserved archive members.
