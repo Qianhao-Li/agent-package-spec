@@ -66,6 +66,7 @@ def convert_ridoc_course(
         source_document_id=course.package["id"],
         mapped_member_count=len(course.member_names),
         board_bindings=course.board_bindings,
+        document_layout=course.document_layout,
         package=package_report,
     )
 
